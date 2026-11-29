@@ -1,3 +1,20 @@
+## [7.1.0-dev.3](https://github.com/custom-cards/button-card/compare/v7.1.0-dev.2...v7.1.0-dev.3) (2026-11-29)
+
+### Features
+
+* **name:** show entity names the same way as Home Assistant ([#1230](https://github.com/custom-cards/button-card/issues/1230)) ([881c5d8](https://github.com/custom-cards/button-card/commit/881c5d86f7bd40642db81989ade89d20491e58ae)), closes [#1164](https://github.com/custom-cards/button-card/issues/1164)
+
+### Bug Fixes
+
+* cards with hidden config not always showing in edit/preview mode. ([#1200](https://github.com/custom-cards/button-card/issues/1200)) ([d27aa30](https://github.com/custom-cards/button-card/commit/d27aa3080f371b49dbb01f87d2eb99c381332665))
+* **color:** card with inactive entities would have weird colors sometimes ([#1226](https://github.com/custom-cards/button-card/issues/1226)) ([cfbc82c](https://github.com/custom-cards/button-card/commit/cfbc82cad28297103879272b681aba23b024ebeb)), closes [#1132](https://github.com/custom-cards/button-card/issues/1132)
+* **custom_fields:** cards inside custom_fields sometimes never show up ([#1227](https://github.com/custom-cards/button-card/issues/1227)) ([0b276fc](https://github.com/custom-cards/button-card/commit/0b276fcd0bfbb6d4363b01da253c896d1ba66b03)), closes [#1150](https://github.com/custom-cards/button-card/issues/1150)
+* remove the haptic listener when the card is disconnected ([#1212](https://github.com/custom-cards/button-card/issues/1212)) ([83a29f3](https://github.com/custom-cards/button-card/commit/83a29f31ec4197d69f976daa76bf3a2e8ceb1dfe)), closes [#1211](https://github.com/custom-cards/button-card/issues/1211)
+* **templates:** getAreaNameFromEntityId broke the card for some devices ([#1229](https://github.com/custom-cards/button-card/issues/1229)) ([97e63a9](https://github.com/custom-cards/button-card/commit/97e63a9fca29892f72f1b5dfb4e8e258c2dfefab))
+* **templates:** keep setConfig synchronous unless URL templates must be fetched ([#1225](https://github.com/custom-cards/button-card/issues/1225)) ([4eb1050](https://github.com/custom-cards/button-card/commit/4eb10505b46da7c0f659085282fff83283a42f93))
+* **templates:** using `states` as text in a template broke the card ([#1228](https://github.com/custom-cards/button-card/issues/1228)) ([08cdd35](https://github.com/custom-cards/button-card/commit/08cdd35de8ae46316a442586577f0bb9b78c2933))
+* **timer:** don't throw when the timer entity has no state object ([#1224](https://github.com/custom-cards/button-card/issues/1224)) ([2e06849](https://github.com/custom-cards/button-card/commit/2e06849de7f91d76db5c3352d9fbf95e0df251e4)), closes [#1221](https://github.com/custom-cards/button-card/issues/1221)
+
 ## [7.1.0-dev.2](https://github.com/custom-cards/button-card/compare/v7.1.0-dev.1...v7.1.0-dev.2) (2026-04-21)
 
 ### Features
