@@ -37,3 +37,5 @@ export const DEFAULT_FAILED_TOAST_MESSAGE = {
 };
 
 export const NORMALISED_ACTION = 'tap_action';
+
+export const TEMPLATE_REGEX = /^(\[{3,})([\s\S]*?)(\]{3,})$/;

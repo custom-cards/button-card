@@ -85,6 +85,7 @@ import {
   DEFAULT_STATE_COLOR,
   DEFAULT_FAILED_TOAST_MESSAGE,
   NORMALISED_ACTION,
+  TEMPLATE_REGEX,
 } from './common/const';
 import { handleAction } from './handle-action';
 import { fireEvent } from './common/fire-event';
@@ -141,6 +142,26 @@ console.info(
 
 const templateCache: Record<string, any> = {};
 const templateFetches: Record<string, Promise<any>> = {};
+const compiledTemplates = new Map<string, (...args: any[]) => any>();
+
+function compileTemplate(func: string): (...args: any[]) => any {
+  let compiled = compiledTemplates.get(func);
+  if (!compiled) {
+    /* eslint no-new-func: 0 */
+    compiled = new Function(
+      'states',
+      'entity',
+      'user',
+      'hass',
+      'variables',
+      'html',
+      'helpers',
+      `'use strict'; ${func}`,
+    ) as (...args: any[]) => any;
+    compiledTemplates.set(func, compiled);
+  }
+  return compiled;
+}
 
 function fetchUrlTemplates(templateUrl: string): Promise<any> {
   if (!templateFetches[templateUrl]) {
@@ -239,6 +260,8 @@ class ButtonCard extends LitElement {
   private _hapticCapture = false;
 
   private _extraStyles?: string[] = [];
+
+  private _templateHelpers?: ReturnType<ButtonCard['_getTemplateHelpers']>;
 
   private get _doIHaveEverything(): boolean {
     return !!this._hass && !!this._config && this.isConnected;
@@ -829,18 +852,9 @@ class ButtonCard extends LitElement {
   }
 
   private _evalTemplate(state: HassEntity | undefined, func: any): any {
-    /* eslint no-new-func: 0 */
     try {
-      return new Function(
-        'states',
-        'entity',
-        'user',
-        'hass',
-        'variables',
-        'html',
-        `helpers`,
-        `'use strict'; ${func}`,
-      ).call(
+      this._templateHelpers ??= this._getTemplateHelpers();
+      return compileTemplate(func).call(
         this,
         this._pStates,
         state,
@@ -848,7 +862,7 @@ class ButtonCard extends LitElement {
         this._pHass,
         this._pVariables,
         html,
-        this._getTemplateHelpers(),
+        this._templateHelpers,
       );
     } catch (e: any) {
       const funcTrimmed = func.length <= 100 ? func.trim() : `${func.trim().substring(0, 98)}...`;
@@ -873,8 +887,7 @@ class ButtonCard extends LitElement {
       return value;
     }
     const trimmed = value.trim();
-    const rx = new RegExp('^(\\[{3,})(.*?)(\\]{3,})$', 's');
-    const match = trimmed.match(rx);
+    const match = trimmed.match(TEMPLATE_REGEX);
     if (match && match.length === 4) {
       if (match[1].length === 3 && match[3].length === 3) {
         return this._evalTemplate(state, match[2]);
