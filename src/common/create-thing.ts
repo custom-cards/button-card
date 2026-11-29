@@ -87,7 +87,7 @@ export const createThing = (cardConfig, isRow = false) => {
     element.style.display = '';
   }, 2000);
   // Remove error if element is defined later
-  customElements.whenDefined(cardConfig.type).then(() => {
+  customElements.whenDefined(tag).then(() => {
     clearTimeout(timer);
     fireEvent(element, 'll-rebuild', {}, element);
   });
