@@ -1,3 +1,9 @@
+## [7.1.0-dev.4](https://github.com/custom-cards/button-card/compare/v7.1.0-dev.3...v7.1.0-dev.4) (2026-11-29)
+
+### Bug Fixes
+
+* **templates:** evaluate JS templates faster ([#1235](https://github.com/custom-cards/button-card/issues/1235)) ([ac487dc](https://github.com/custom-cards/button-card/commit/ac487dcdf0948e757a85904bd1078eae1beb2450))
+
 ## [7.1.0-dev.3](https://github.com/custom-cards/button-card/compare/v7.1.0-dev.2...v7.1.0-dev.3) (2026-11-29)
 
 ### Features
