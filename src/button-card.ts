@@ -39,6 +39,7 @@ import {
   ShowToastParams,
   ToastActionConfig,
   EvaluatedVariables,
+  EntityNameItem,
 } from './types/types';
 import { actionHandler } from './action-handler';
 import {
@@ -49,6 +50,7 @@ import {
   applyBrightnessToColor,
   getLightColorBasedOnTemperature,
   mergeDeep,
+  mergeConfig,
   mergeStatesById,
   getLovelace,
   getLovelaceCast,
@@ -61,6 +63,7 @@ import {
   resolveMediaSource,
   findEntities,
   lovelaceViewIsSection,
+  atLeastVersion,
 } from './helpers';
 import { createThing } from './common/create-thing';
 import { styles } from './styles';
@@ -527,6 +530,11 @@ class ButtonCard extends LitElement {
     return false;
   }
 
+  private _hasEntityNameFormatterChanged(changedProps: PropertyValues): boolean {
+    const oldHass = changedProps.get('_hass') as HomeAssistant | undefined;
+    return !!oldHass && oldHass.formatEntityName !== this._hass?.formatEntityName;
+  }
+
   protected shouldUpdate(changedProps: PropertyValues): boolean {
     if (changedProps.has('_config') || changedProps.has('_configError')) {
       return true;
@@ -542,9 +550,10 @@ class ButtonCard extends LitElement {
     }
 
     const forceUpdate =
-      changedProps.has('_timeRemaining') || changedProps.has('_updateTimerMS') || changedProps.has('_spinnerActive')
-        ? true
-        : false;
+      changedProps.has('_timeRemaining') ||
+      changedProps.has('_updateTimerMS') ||
+      changedProps.has('_spinnerActive') ||
+      this._hasEntityNameFormatterChanged(changedProps);
     if (forceUpdate || this._hasAnEntityChanged(changedProps)) {
       this._expandTriggerGroups();
       return true;
@@ -1013,19 +1022,33 @@ class ButtonCard extends LitElement {
     if (this._config!.show_name === false) {
       return undefined;
     }
-    let name: string | undefined;
-
-    if (configState?.name) {
-      name = configState.name;
-    } else if (this._config!.name) {
-      name = this._config!.name;
-    } else if (state) {
-      name =
-        state.attributes && state.attributes.friendly_name
-          ? state.attributes.friendly_name
-          : computeEntity(state.entity_id);
+    const nameConfig = configState?.name || this._config!.name;
+    if (!nameConfig) {
+      return this._formatEntityName(state, undefined);
     }
-    return this._getTemplateOrValue(state, name);
+    const name = this._objectEvalTemplate(state, nameConfig);
+    if (name && typeof name === 'object' && !('_$litType$' in name)) {
+      return this._formatEntityName(state, name);
+    }
+    return name;
+  }
+
+  private _formatEntityName(
+    state: HassEntity | undefined,
+    name: EntityNameItem | EntityNameItem[] | undefined,
+  ): string | undefined {
+    const items = name === undefined ? undefined : Array.isArray(name) ? name : [name];
+    if (items?.length && items.every((item) => item.type === 'text')) {
+      return items.map((item) => (item as { text: string }).text).join(' ') || undefined;
+    }
+    if (!state) {
+      return undefined;
+    }
+    const hass = this._hass!;
+    if (hass.formatEntityName && hass.config?.version && atLeastVersion(hass.config.version, 2025, 11)) {
+      return hass.formatEntityName(state, items) || undefined;
+    }
+    return state.attributes?.friendly_name || computeEntity(state.entity_id);
   }
 
   private _buildStateString(stateObj: HassEntity | undefined): string | undefined | null {
@@ -1749,10 +1772,10 @@ class ButtonCard extends LitElement {
       tpls?.forEach((template) => {
         if (!templates?.[template]) throw new Error(`Button-card template '${template}' is missing!`);
         const res = this._configFromLLTemplates(templates, templates[template]);
-        result = mergeDeep(result, res);
+        result = mergeConfig(result, res);
         mergedStateConfig = mergeStatesById(mergedStateConfig, res.state);
       });
-      result = mergeDeep(result, config);
+      result = mergeConfig(result, config);
       result.state = mergeStatesById(mergedStateConfig, config.state);
     }
     if (result.extra_styles) {
