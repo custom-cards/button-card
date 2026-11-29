@@ -136,7 +136,30 @@ console.info(
   'color: white; font-weight: bold; background: dimgray',
 );
 
+// Parsed templates loaded from `button_card_templates_url`, by URL
 const templateCache: Record<string, any> = {};
+// In-flight fetches, shared so that all the cards of a dashboard only fetch each URL once
+const templateFetches: Record<string, Promise<any>> = {};
+
+function fetchUrlTemplates(templateUrl: string): Promise<any> {
+  if (!templateFetches[templateUrl]) {
+    templateFetches[templateUrl] = fetch(templateUrl, { cache: 'no-cache' })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+        const parsedTemplates = YAML.parse(await response.text()) ?? {};
+        templateCache[templateUrl] = parsedTemplates;
+        return parsedTemplates;
+      })
+      .catch((error: any) => {
+        // allow a retry on the next setConfig
+        delete templateFetches[templateUrl];
+        throw new Error(`Error loading button-card template from URL '${templateUrl}': ${error}`);
+      });
+  }
+  return templateFetches[templateUrl];
+}
 
 (window as any).customCards = (window as any).customCards || [];
 (window as any).customCards.push({
@@ -166,6 +189,11 @@ class ButtonCard extends LitElement {
   @property({ type: Boolean, reflect: true }) preview = false;
 
   @property({ type: Boolean }) private _spinnerActive = false;
+
+  // Error raised while asynchronously loading the config (URL templates)
+  @property({ attribute: false }) private _configError?: Error;
+
+  private _configGeneration = 0;
 
   @queryAsync('ha-ripple') private _ripple!: Promise<HaRipple | null>;
 
@@ -456,6 +484,7 @@ class ButtonCard extends LitElement {
   }
 
   protected render(): TemplateResult | void {
+    if (this._configError) return this._errorCard(this._configError);
     if (!this._config || !this._hass) return html``;
     this._stateObj = this._config!.entity ? this._hass!.states[this._config!.entity] : undefined;
     try {
@@ -474,15 +503,19 @@ class ButtonCard extends LitElement {
     } catch (e: any) {
       if (e.stack) console.error(e.stack);
       else console.error(e);
-      const errorCard = document.createElement('hui-error-card') as LovelaceCard;
-      errorCard.preview = this.preview;
-      errorCard.setConfig({
-        type: 'error',
-        error: e.name,
-        message: e.message,
-      });
-      return html` ${errorCard} `;
+      return this._errorCard(e);
     }
+  }
+
+  private _errorCard(e: Error): TemplateResult {
+    const errorCard = document.createElement('hui-error-card') as LovelaceCard;
+    errorCard.preview = this.preview;
+    errorCard.setConfig({
+      type: 'error',
+      error: e.name,
+      message: e.message,
+    });
+    return html` ${errorCard} `;
   }
 
   private _hasAnEntityChanged(changedProps: PropertyValues): boolean {
@@ -497,7 +530,7 @@ class ButtonCard extends LitElement {
   }
 
   protected shouldUpdate(changedProps: PropertyValues): boolean {
-    if (changedProps.has('_config')) {
+    if (changedProps.has('_config') || changedProps.has('_configError')) {
       return true;
     }
 
@@ -1684,38 +1717,20 @@ class ButtonCard extends LitElement {
     }
   }
 
-  private async _configFromTemplates(ll: any, config: any): Promise<ExternalButtonCardConfig> {
-    const tpl = config.template;
+  private _templateUrls(ll: any): string[] {
+    const urls = ll?.config?.button_card_templates_url;
+    if (!urls) return [];
+    return Array.isArray(urls) ? urls : [urls];
+  }
+
+  private _configFromTemplates(ll: any, config: any, urlTemplatesList: any[]): ExternalButtonCardConfig {
     let result: any = {};
-    if (!tpl) {
+    if (!config.template) {
       result = copy(config);
     } else {
-      let urlTemplates: any = {};
-      if (ll.config.button_card_templates_url) {
-        const urls = Array.isArray(ll.config.button_card_templates_url)
-          ? ll.config.button_card_templates_url
-          : [ll.config.button_card_templates_url];
-        for (const templateUrl of urls) {
-          try {
-            if (templateCache[templateUrl]) {
-              urlTemplates = { ...urlTemplates, ...templateCache[templateUrl] };
-            } else {
-              const response = await fetch(templateUrl, { cache: 'no-cache' });
-              if (!response.ok) {
-                throw new Error(`HTTP error! Status: ${response.status}`);
-              }
-              const blob = await response.blob();
-              const text = await blob.text();
-              const parsedTemplates = YAML.parse(text);
-              urlTemplates = { ...urlTemplates, ...parsedTemplates };
-              templateCache[templateUrl] = parsedTemplates;
-            }
-          } catch (error: any) {
-            throw new Error(`Error loading button-card template from URL '${templateUrl}': ${error}`);
-          }
-        }
-      }
-      const configTemplates = copy(ll.config.button_card_templates) as any;
+      // copy so that evaluating templates in place never alters the shared cache
+      const urlTemplates = Object.assign({}, ...urlTemplatesList.map((t) => copy(t)));
+      const configTemplates = copy(ll?.config?.button_card_templates) as any;
       const allTemplates = { ...urlTemplates, ...configTemplates };
       result = this._configFromLLTemplates(allTemplates, config);
     }
@@ -1750,20 +1765,45 @@ class ButtonCard extends LitElement {
     return result as ExternalButtonCardConfig;
   }
 
-  public async setConfig(config: ExternalButtonCardConfig): Promise<void> {
+  public setConfig(config: ExternalButtonCardConfig): void {
     if (!config) {
       throw new Error('Invalid configuration');
     }
-    if (this._initialSetupComplete) {
-      this._initialSetupComplete = false;
+    const generation = ++this._configGeneration;
+    this._configError = undefined;
+    const ll = getLovelace() || getLovelaceCast();
+    const urls = config.template ? this._templateUrls(ll) : [];
+
+    if (urls.every((url) => templateCache[url] !== undefined)) {
+      // Nothing to fetch: stay synchronous so that configuration errors are thrown
+      // to Home Assistant (which displays them) and the config is available right away
+      this._applyConfig(
+        ll,
+        config,
+        urls.map((url) => templateCache[url]),
+      );
+      return;
     }
 
+    Promise.all(urls.map((url) => fetchUrlTemplates(url)))
+      .then((urlTemplatesList) => {
+        // a newer setConfig was called while we were fetching, drop this one
+        if (generation !== this._configGeneration) return;
+        this._applyConfig(ll, config, urlTemplatesList);
+      })
+      .catch((e) => {
+        if (generation !== this._configGeneration) return;
+        console.error(e);
+        this._configError = e;
+      });
+  }
+
+  private _applyConfig(ll: any, config: ExternalButtonCardConfig, urlTemplatesList: any[]): void {
+    this._initialSetupComplete = false;
     this._cards = {};
     this._cardsConfig = {};
     this._extraStyles = [];
-    const ll = getLovelace() || getLovelaceCast();
-    let template: ExternalButtonCardConfig = copy(config);
-    template = await this._configFromTemplates(ll, template);
+    const template: ExternalButtonCardConfig = this._configFromTemplates(ll, copy(config), urlTemplatesList);
     this._config = {
       type: 'custom:button-card',
       group_expand: false,
@@ -1797,10 +1837,7 @@ class ButtonCard extends LitElement {
         ...template.lock,
       },
     };
-
-    if (!this._initialSetupComplete) {
-      this._finishSetup();
-    }
+    this._finishSetup();
   }
 
   private _loopGroup(entityList: string[] | undefined): void {
