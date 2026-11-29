@@ -2105,8 +2105,6 @@ class ButtonCard extends LitElement {
     });
   }
 
-  // An arrow field gives add/removeEventListener the same reference; `.bind(this)` at each call
-  // made a new function, so the listener was never removed and kept every discarded card alive.
   private _hapticInterceptHandler = (ev: Event): void => {
     if (this._hapticCapture && ev.stopPropagation) {
       const hapticType: HapticType | undefined = (ev as CustomEvent).detail;
