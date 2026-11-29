@@ -31,7 +31,7 @@ cards:
         icon: mdi:fire
 
       - type: custom:button-card
-        name: Nested Templates<br/>icon red and name red
+        name: Nested Templates<br/>icon blue and name blue
         template: nested_templates
         show_label: true
         variables:
