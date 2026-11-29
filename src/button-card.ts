@@ -136,9 +136,7 @@ console.info(
   'color: white; font-weight: bold; background: dimgray',
 );
 
-// Parsed templates loaded from `button_card_templates_url`, by URL
 const templateCache: Record<string, any> = {};
-// In-flight fetches, shared so that all the cards of a dashboard only fetch each URL once
 const templateFetches: Record<string, Promise<any>> = {};
 
 function fetchUrlTemplates(templateUrl: string): Promise<any> {
@@ -153,7 +151,6 @@ function fetchUrlTemplates(templateUrl: string): Promise<any> {
         return parsedTemplates;
       })
       .catch((error: any) => {
-        // allow a retry on the next setConfig
         delete templateFetches[templateUrl];
         throw new Error(`Error loading button-card template from URL '${templateUrl}': ${error}`);
       });
@@ -190,7 +187,6 @@ class ButtonCard extends LitElement {
 
   @property({ type: Boolean }) private _spinnerActive = false;
 
-  // Error raised while asynchronously loading the config (URL templates)
   @property({ attribute: false }) private _configError?: Error;
 
   private _configGeneration = 0;
@@ -1728,7 +1724,6 @@ class ButtonCard extends LitElement {
     if (!config.template) {
       result = copy(config);
     } else {
-      // copy so that evaluating templates in place never alters the shared cache
       const urlTemplates = Object.assign({}, ...urlTemplatesList.map((t) => copy(t)));
       const configTemplates = copy(ll?.config?.button_card_templates) as any;
       const allTemplates = { ...urlTemplates, ...configTemplates };
@@ -1775,8 +1770,6 @@ class ButtonCard extends LitElement {
     const urls = config.template ? this._templateUrls(ll) : [];
 
     if (urls.every((url) => templateCache[url] !== undefined)) {
-      // Nothing to fetch: stay synchronous so that configuration errors are thrown
-      // to Home Assistant (which displays them) and the config is available right away
       this._applyConfig(
         ll,
         config,
@@ -1787,7 +1780,6 @@ class ButtonCard extends LitElement {
 
     Promise.all(urls.map((url) => fetchUrlTemplates(url)))
       .then((urlTemplatesList) => {
-        // a newer setConfig was called while we were fetching, drop this one
         if (generation !== this._configGeneration) return;
         this._applyConfig(ll, config, urlTemplatesList);
       })
