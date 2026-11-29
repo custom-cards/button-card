@@ -323,7 +323,7 @@ export const batteryStateColorProperty = (state: string): string | undefined => 
 
 export function computeCssVariable(props: string | string[]): string | undefined {
   if (Array.isArray(props)) {
-    return props
+    return [...props]
       .reverse()
       .reduce<string | undefined>((str, variable) => `var(${variable}${str ? `, ${str}` : ''})`, undefined);
   }
