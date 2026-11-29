@@ -39,6 +39,7 @@ import {
   ShowToastParams,
   ToastActionConfig,
   EvaluatedVariables,
+  EntityNameItem,
 } from './types/types';
 import { actionHandler } from './action-handler';
 import {
@@ -49,6 +50,7 @@ import {
   applyBrightnessToColor,
   getLightColorBasedOnTemperature,
   mergeDeep,
+  mergeConfig,
   mergeStatesById,
   getLovelace,
   getLovelaceCast,
@@ -61,6 +63,7 @@ import {
   resolveMediaSource,
   findEntities,
   lovelaceViewIsSection,
+  atLeastVersion,
 } from './helpers';
 import { createThing } from './common/create-thing';
 import { styles } from './styles';
@@ -137,6 +140,26 @@ console.info(
 );
 
 const templateCache: Record<string, any> = {};
+const templateFetches: Record<string, Promise<any>> = {};
+
+function fetchUrlTemplates(templateUrl: string): Promise<any> {
+  if (!templateFetches[templateUrl]) {
+    templateFetches[templateUrl] = fetch(templateUrl, { cache: 'no-cache' })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+        const parsedTemplates = YAML.parse(await response.text()) ?? {};
+        templateCache[templateUrl] = parsedTemplates;
+        return parsedTemplates;
+      })
+      .catch((error: any) => {
+        delete templateFetches[templateUrl];
+        throw new Error(`Error loading button-card template from URL '${templateUrl}': ${error}`);
+      });
+  }
+  return templateFetches[templateUrl];
+}
 
 (window as any).customCards = (window as any).customCards || [];
 (window as any).customCards.push({
@@ -166,6 +189,10 @@ class ButtonCard extends LitElement {
   @property({ type: Boolean, reflect: true }) preview = false;
 
   @property({ type: Boolean }) private _spinnerActive = false;
+
+  @property({ attribute: false }) private _configError?: Error;
+
+  private _configGeneration = 0;
 
   @queryAsync('ha-ripple') private _ripple!: Promise<HaRipple | null>;
 
@@ -272,14 +299,16 @@ class ButtonCard extends LitElement {
     return new Proxy(
       {},
       {
-        get: (__target, prop: string) => {
+        get: (__target, prop: string | symbol) => {
+          if (typeof prop !== 'string') return undefined;
           if (prop.includes('.') && !this._monitoredEntities.includes(prop)) {
             this._monitoredEntities.push(prop);
             this._expandTriggerGroups();
           }
           return this._hass?.states?.[prop];
         },
-        has: (__target, prop: string) => {
+        has: (__target, prop: string | symbol) => {
+          if (typeof prop !== 'string') return false;
           return !!this._hass?.states?.[prop];
         },
         ownKeys: () => {
@@ -328,7 +357,7 @@ class ButtonCard extends LitElement {
     super.disconnectedCallback();
     this._clearInterval();
     this._updateTimerCancel();
-    window.removeEventListener('haptic', this._hapticInterceptHandler.bind(this), { capture: true });
+    window.removeEventListener('haptic', this._hapticInterceptHandler, { capture: true });
   }
 
   public connectedCallback(): void {
@@ -339,7 +368,7 @@ class ButtonCard extends LitElement {
       this._updateTimerStart();
       this._startTimerCountdown();
     }
-    window.addEventListener('haptic', this._hapticInterceptHandler.bind(this), { capture: true });
+    window.addEventListener('haptic', this._hapticInterceptHandler, { capture: true });
   }
 
   private _finishSetup(): void {
@@ -436,8 +465,7 @@ class ButtonCard extends LitElement {
 
   private _startTimerCountdown(): void {
     if (this._config && this._config.entity && computeDomain(this._config.entity) === 'timer') {
-      const stateObj = this._hass!.states[this._config.entity];
-      this._startInterval(stateObj);
+      this._startInterval(this._hass?.states[this._config.entity]);
     }
   }
 
@@ -457,6 +485,7 @@ class ButtonCard extends LitElement {
   }
 
   protected render(): TemplateResult | void {
+    if (this._configError) return this._errorCard(this._configError);
     if (!this._config || !this._hass) return html``;
     this._stateObj = this._config!.entity ? this._hass!.states[this._config!.entity] : undefined;
     try {
@@ -475,15 +504,19 @@ class ButtonCard extends LitElement {
     } catch (e: any) {
       if (e.stack) console.error(e.stack);
       else console.error(e);
-      const errorCard = document.createElement('hui-error-card') as LovelaceCard;
-      errorCard.preview = this.preview;
-      errorCard.setConfig({
-        type: 'error',
-        error: e.name,
-        message: e.message,
-      });
-      return html` ${errorCard} `;
+      return this._errorCard(e);
     }
+  }
+
+  private _errorCard(e: Error): TemplateResult {
+    const errorCard = document.createElement('hui-error-card') as LovelaceCard;
+    errorCard.preview = this.preview;
+    errorCard.setConfig({
+      type: 'error',
+      error: e.name,
+      message: e.message,
+    });
+    return html` ${errorCard} `;
   }
 
   private _hasAnEntityChanged(changedProps: PropertyValues): boolean {
@@ -497,8 +530,13 @@ class ButtonCard extends LitElement {
     return false;
   }
 
+  private _hasEntityNameFormatterChanged(changedProps: PropertyValues): boolean {
+    const oldHass = changedProps.get('_hass') as HomeAssistant | undefined;
+    return !!oldHass && oldHass.formatEntityName !== this._hass?.formatEntityName;
+  }
+
   protected shouldUpdate(changedProps: PropertyValues): boolean {
-    if (changedProps.has('_config') || changedProps.has('preview')) {
+    if (changedProps.has('_config') || changedProps.has('_configError') || changedProps.has('preview')) {
       return true;
     }
 
@@ -512,9 +550,10 @@ class ButtonCard extends LitElement {
     }
 
     const forceUpdate =
-      changedProps.has('_timeRemaining') || changedProps.has('_updateTimerMS') || changedProps.has('_spinnerActive')
-        ? true
-        : false;
+      changedProps.has('_timeRemaining') ||
+      changedProps.has('_updateTimerMS') ||
+      changedProps.has('_spinnerActive') ||
+      this._hasEntityNameFormatterChanged(changedProps);
     if (forceUpdate || this._hasAnEntityChanged(changedProps)) {
       this._expandTriggerGroups();
       return true;
@@ -548,9 +587,8 @@ class ButtonCard extends LitElement {
       const oldStateObj = oldHass ? oldHass.states[this._config.entity] : undefined;
 
       if (oldStateObj !== stateObj) {
+        // also clears the interval when the entity is removed (stateObj undefined)
         this._startInterval(stateObj);
-      } else if (!stateObj) {
-        this._clearInterval();
       }
     }
 
@@ -579,8 +617,13 @@ class ButtonCard extends LitElement {
     }
   }
 
-  private _startInterval(stateObj: HassEntity): void {
+  private _startInterval(stateObj: HassEntity | undefined): void {
     this._clearInterval();
+    if (!stateObj) {
+      // timer entity doesn't exist (yet), nothing to count down
+      this._timeRemaining = undefined;
+      return;
+    }
     this._calculateRemaining(stateObj);
 
     if (stateObj.state === 'active') {
@@ -779,7 +822,7 @@ class ButtonCard extends LitElement {
         if (entityAreaId) {
           return this._hass!.areas?.[entityAreaId]?.name;
         } else if (deviceAreaId) {
-          return this._hass!.areas?.[deviceAreaId].name;
+          return this._hass!.areas?.[deviceAreaId]?.name;
         }
         return undefined;
       },
@@ -980,19 +1023,33 @@ class ButtonCard extends LitElement {
     if (this._config!.show_name === false) {
       return undefined;
     }
-    let name: string | undefined;
-
-    if (configState?.name) {
-      name = configState.name;
-    } else if (this._config!.name) {
-      name = this._config!.name;
-    } else if (state) {
-      name =
-        state.attributes && state.attributes.friendly_name
-          ? state.attributes.friendly_name
-          : computeEntity(state.entity_id);
+    const nameConfig = configState?.name || this._config!.name;
+    if (!nameConfig) {
+      return this._formatEntityName(state, undefined);
     }
-    return this._getTemplateOrValue(state, name);
+    const name = this._objectEvalTemplate(state, nameConfig);
+    if (name && typeof name === 'object' && !('_$litType$' in name)) {
+      return this._formatEntityName(state, name);
+    }
+    return name;
+  }
+
+  private _formatEntityName(
+    state: HassEntity | undefined,
+    name: EntityNameItem | EntityNameItem[] | undefined,
+  ): string | undefined {
+    const items = name === undefined ? undefined : Array.isArray(name) ? name : [name];
+    if (items?.length && items.every((item) => item.type === 'text')) {
+      return items.map((item) => (item as { text: string }).text).join(' ') || undefined;
+    }
+    if (!state) {
+      return undefined;
+    }
+    const hass = this._hass!;
+    if (hass.formatEntityName && hass.config?.version && atLeastVersion(hass.config.version, 2025, 11)) {
+      return hass.formatEntityName(state, items) || undefined;
+    }
+    return state.attributes?.friendly_name || computeEntity(state.entity_id);
   }
 
   private _buildStateString(stateObj: HassEntity | undefined): string | undefined | null {
@@ -1682,38 +1739,19 @@ class ButtonCard extends LitElement {
     }
   }
 
-  private async _configFromTemplates(ll: any, config: any): Promise<ExternalButtonCardConfig> {
-    const tpl = config.template;
+  private _templateUrls(ll: any): string[] {
+    const urls = ll?.config?.button_card_templates_url;
+    if (!urls) return [];
+    return Array.isArray(urls) ? urls : [urls];
+  }
+
+  private _configFromTemplates(ll: any, config: any, urlTemplatesList: any[]): ExternalButtonCardConfig {
     let result: any = {};
-    if (!tpl) {
+    if (!config.template) {
       result = copy(config);
     } else {
-      let urlTemplates: any = {};
-      if (ll.config.button_card_templates_url) {
-        const urls = Array.isArray(ll.config.button_card_templates_url)
-          ? ll.config.button_card_templates_url
-          : [ll.config.button_card_templates_url];
-        for (const templateUrl of urls) {
-          try {
-            if (templateCache[templateUrl]) {
-              urlTemplates = { ...urlTemplates, ...templateCache[templateUrl] };
-            } else {
-              const response = await fetch(templateUrl, { cache: 'no-cache' });
-              if (!response.ok) {
-                throw new Error(`HTTP error! Status: ${response.status}`);
-              }
-              const blob = await response.blob();
-              const text = await blob.text();
-              const parsedTemplates = YAML.parse(text);
-              urlTemplates = { ...urlTemplates, ...parsedTemplates };
-              templateCache[templateUrl] = parsedTemplates;
-            }
-          } catch (error: any) {
-            throw new Error(`Error loading button-card template from URL '${templateUrl}': ${error}`);
-          }
-        }
-      }
-      const configTemplates = copy(ll.config.button_card_templates) as any;
+      const urlTemplates = Object.assign({}, ...urlTemplatesList.map((t) => copy(t)));
+      const configTemplates = copy(ll?.config?.button_card_templates) as any;
       const allTemplates = { ...urlTemplates, ...configTemplates };
       result = this._configFromLLTemplates(allTemplates, config);
     }
@@ -1735,10 +1773,10 @@ class ButtonCard extends LitElement {
       tpls?.forEach((template) => {
         if (!templates?.[template]) throw new Error(`Button-card template '${template}' is missing!`);
         const res = this._configFromLLTemplates(templates, templates[template]);
-        result = mergeDeep(result, res);
+        result = mergeConfig(result, res);
         mergedStateConfig = mergeStatesById(mergedStateConfig, res.state);
       });
-      result = mergeDeep(result, config);
+      result = mergeConfig(result, config);
       result.state = mergeStatesById(mergedStateConfig, config.state);
     }
     if (result.extra_styles) {
@@ -1748,20 +1786,42 @@ class ButtonCard extends LitElement {
     return result as ExternalButtonCardConfig;
   }
 
-  public async setConfig(config: ExternalButtonCardConfig): Promise<void> {
+  public setConfig(config: ExternalButtonCardConfig): void {
     if (!config) {
       throw new Error('Invalid configuration');
     }
-    if (this._initialSetupComplete) {
-      this._initialSetupComplete = false;
+    const generation = ++this._configGeneration;
+    this._configError = undefined;
+    const ll = getLovelace() || getLovelaceCast();
+    const urls = config.template ? this._templateUrls(ll) : [];
+
+    if (urls.every((url) => templateCache[url] !== undefined)) {
+      this._applyConfig(
+        ll,
+        config,
+        urls.map((url) => templateCache[url]),
+      );
+      return;
     }
 
+    Promise.all(urls.map((url) => fetchUrlTemplates(url)))
+      .then((urlTemplatesList) => {
+        if (generation !== this._configGeneration) return;
+        this._applyConfig(ll, config, urlTemplatesList);
+      })
+      .catch((e) => {
+        if (generation !== this._configGeneration) return;
+        console.error(e);
+        this._configError = e;
+      });
+  }
+
+  private _applyConfig(ll: any, config: ExternalButtonCardConfig, urlTemplatesList: any[]): void {
+    this._initialSetupComplete = false;
     this._cards = {};
     this._cardsConfig = {};
     this._extraStyles = [];
-    const ll = getLovelace() || getLovelaceCast();
-    let template: ExternalButtonCardConfig = copy(config);
-    template = await this._configFromTemplates(ll, template);
+    const template: ExternalButtonCardConfig = this._configFromTemplates(ll, copy(config), urlTemplatesList);
     this._config = {
       type: 'custom:button-card',
       group_expand: false,
@@ -1795,10 +1855,7 @@ class ButtonCard extends LitElement {
         ...template.lock,
       },
     };
-
-    if (!this._initialSetupComplete) {
-      this._finishSetup();
-    }
+    this._finishSetup();
   }
 
   private _loopGroup(entityList: string[] | undefined): void {
@@ -2106,14 +2163,14 @@ class ButtonCard extends LitElement {
     });
   }
 
-  private _hapticInterceptHandler(ev: Event): void {
+  private _hapticInterceptHandler = (ev: Event): void => {
     if (this._hapticCapture && ev.stopPropagation) {
       const hapticType: HapticType | undefined = (ev as CustomEvent).detail;
       if (hapticType !== 'failure') {
         ev.stopPropagation();
       }
     }
-  }
+  };
 
   private _handleAction(ev: CustomEvent, options: { isIcon: boolean }): void {
     if (options.isIcon && this._hasIconActions && ev.stopPropagation) {

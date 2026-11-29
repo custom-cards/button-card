@@ -133,6 +133,14 @@ export function mergeDeep(...objects: any): any {
   }, {});
 }
 
+export function mergeConfig(into: any, from: any): any {
+  const result = mergeDeep(into, from);
+  if (from?.name !== undefined) {
+    result.name = from.name;
+  }
+  return result;
+}
+
 export function mergeStatesById(
   intoStates: StateConfig[] | undefined,
   fromStates: StateConfig[] | undefined,
@@ -144,7 +152,7 @@ export function mergeStatesById(
       if (fromStates) {
         fromStates.forEach((fromState) => {
           if (fromState.id && intoState.id && fromState.id == intoState.id)
-            localState = mergeDeep(localState, fromState);
+            localState = mergeConfig(localState, fromState);
         });
       }
       resultStateConfigs.push(localState);
@@ -323,7 +331,7 @@ export const batteryStateColorProperty = (state: string): string | undefined => 
 
 export function computeCssVariable(props: string | string[]): string | undefined {
   if (Array.isArray(props)) {
-    return props
+    return [...props]
       .reverse()
       .reduce<string | undefined>((str, variable) => `var(${variable}${str ? `, ${str}` : ''})`, undefined);
   }

@@ -3,11 +3,13 @@ import {
   Connection,
   HassConfig,
   HassEntities,
+  HassEntity,
   HassServiceTarget,
   HassServices,
   MessageBase,
 } from 'home-assistant-js-websocket';
 import { LitElement } from 'lit';
+import type { EntityNameItem } from './types';
 
 export interface EntityRegistryDisplayEntry {
   entity_id: string;
@@ -129,6 +131,11 @@ export interface HomeAssistant {
   entities: { [id: string]: EntityRegistryDisplayEntry };
   devices: { [id: string]: DeviceRegistryEntry };
   areas: { [id: string]: AreaRegistryEntry };
+  formatEntityName?: (
+    stateObj: HassEntity,
+    name?: EntityNameItem | EntityNameItem[],
+    options?: { separator?: string },
+  ) => string;
   services: HassServices;
   config: HassConfig;
   themes: Themes;
