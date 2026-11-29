@@ -21,6 +21,7 @@ nav:
       - Layouts: 'advanced/layout.md'
       - Aspect Ratio: 'advanced/aspect-ratio.md'
       - Section Views: 'advanced/section-views.md'
+      - Entity Names: 'advanced/entity-names.md'
       - Styling: 'advanced/styling.md'
       - Custom Fields: 'advanced/custom-fields.md'
       - Ripple/Hover Effect: 'advanced/ripple.md'

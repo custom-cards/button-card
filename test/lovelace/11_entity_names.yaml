@@ -1,0 +1,61 @@
+title: Entity Names
+cards:
+  - type: grid
+    columns: 3
+    cards:
+      - type: custom:button-card
+        entity: light.ceiling_lights
+        label: Default (same as the tile card)
+        show_label: true
+      - type: tile
+        entity: light.ceiling_lights
+      - type: custom:button-card
+        entity: light.ceiling_lights
+        name: Fixed text
+        label: Fixed text
+        show_label: true
+      - type: custom:button-card
+        entity: light.ceiling_lights
+        name:
+          - type: area
+          - type: entity
+        label: Area + entity
+        show_label: true
+      - type: custom:button-card
+        entity: light.ceiling_lights
+        name:
+          type: device
+        label: Device only
+        show_label: true
+      - type: custom:button-card
+        entity: light.ceiling_lights
+        name:
+          - type: text
+            text: '[[[ return entity.state === "on" ? "On:" : "Off:" ]]]'
+          - type: entity
+        label: JS template inside a part
+        show_label: true
+      - type: custom:button-card
+        entity: light.ceiling_lights
+        name: |
+          [[[ return [{ type: 'floor' }, { type: 'area' }] ]]]
+        label: JS template returning parts
+        show_label: true
+      - type: custom:button-card
+        entity: light.ceiling_lights
+        name:
+          - type: entity
+        state:
+          - value: 'on'
+            name:
+              - type: area
+        label: Area when on, entity when off
+        show_label: true
+      - type: custom:button-card
+        name:
+          - type: text
+            text: Text
+          - type: text
+            text: only
+        label: Text parts without entity
+        show_label: true
