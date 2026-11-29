@@ -296,14 +296,16 @@ class ButtonCard extends LitElement {
     return new Proxy(
       {},
       {
-        get: (__target, prop: string) => {
+        get: (__target, prop: string | symbol) => {
+          if (typeof prop !== 'string') return undefined;
           if (prop.includes('.') && !this._monitoredEntities.includes(prop)) {
             this._monitoredEntities.push(prop);
             this._expandTriggerGroups();
           }
           return this._hass?.states?.[prop];
         },
-        has: (__target, prop: string) => {
+        has: (__target, prop: string | symbol) => {
+          if (typeof prop !== 'string') return false;
           return !!this._hass?.states?.[prop];
         },
         ownKeys: () => {
