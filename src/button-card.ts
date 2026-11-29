@@ -436,8 +436,7 @@ class ButtonCard extends LitElement {
 
   private _startTimerCountdown(): void {
     if (this._config && this._config.entity && computeDomain(this._config.entity) === 'timer') {
-      const stateObj = this._hass!.states[this._config.entity];
-      this._startInterval(stateObj);
+      this._startInterval(this._hass?.states[this._config.entity]);
     }
   }
 
@@ -547,9 +546,8 @@ class ButtonCard extends LitElement {
       const oldStateObj = oldHass ? oldHass.states[this._config.entity] : undefined;
 
       if (oldStateObj !== stateObj) {
+        // also clears the interval when the entity is removed (stateObj undefined)
         this._startInterval(stateObj);
-      } else if (!stateObj) {
-        this._clearInterval();
       }
     }
 
@@ -578,8 +576,13 @@ class ButtonCard extends LitElement {
     }
   }
 
-  private _startInterval(stateObj: HassEntity): void {
+  private _startInterval(stateObj: HassEntity | undefined): void {
     this._clearInterval();
+    if (!stateObj) {
+      // timer entity doesn't exist (yet), nothing to count down
+      this._timeRemaining = undefined;
+      return;
+    }
     this._calculateRemaining(stateObj);
 
     if (stateObj.state === 'active') {
