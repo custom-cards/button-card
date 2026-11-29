@@ -85,6 +85,7 @@ import {
   DEFAULT_STATE_COLOR,
   DEFAULT_FAILED_TOAST_MESSAGE,
   NORMALISED_ACTION,
+  TEMPLATE_REGEX,
 } from './common/const';
 import { handleAction } from './handle-action';
 import { fireEvent } from './common/fire-event';
@@ -141,7 +142,6 @@ console.info(
 
 const templateCache: Record<string, any> = {};
 const templateFetches: Record<string, Promise<any>> = {};
-const TEMPLATE_REGEX = /^(\[{3,})([\s\S]*?)(\]{3,})$/;
 const compiledTemplates = new Map<string, (...args: any[]) => any>();
 
 function compileTemplate(func: string): (...args: any[]) => any {
