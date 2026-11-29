@@ -919,6 +919,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../entity-names/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Entity Names
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../styling/" class="md-nav__link">
         
   
@@ -1362,13 +1385,13 @@
 <p>The template rendering uses a special format. All the fields where JS template is supported (<img alt="✅" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2705.svg" title=":white_check_mark:" />) also support plain text. To activate the templating feature for such a field, you'll need to enclose the javascript code inside 3 square brackets: <code>[[[ javascript code here ]]]</code></p>
 <p>If you are using a template in a nested <code>custom:button-card</code>, either in a custom field or config for an action (e.g. <code>custom:button-card</code> as content in <code>browser_mod.popup</code>) then you can include your template in extra enclosing <code>[]</code> pair. The template will then be rendered in the nested <code>custom:button-card</code> with the extra enclosing <code>[]</code> pair removed. Template nesting can be at multiple levels, just include another enclosing <code>[]</code> pair. See <a href="../../examples/js-templates/#nested-custombutton-card">here</a> for an example.</p>
 <p>Don't forget to quote if it's on one line:</p>
-<div class="language-yaml highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;[[[</span><span class="nv"> </span><span class="s">if</span><span class="nv"> </span><span class="s">(entity.state</span><span class="nv"> </span><span class="s">&gt;</span><span class="nv"> </span><span class="s">42)</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">&quot;Above</span><span class="nv"> </span><span class="s">42&quot;;</span><span class="nv"> </span><span class="s">else</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">&quot;Below</span><span class="nv"> </span><span class="s">42&quot;</span><span class="nv"> </span><span class="s">]]]&#39;</span>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">'[[[</span><span class="nv"> </span><span class="s">if</span><span class="nv"> </span><span class="s">(entity.state</span><span class="nv"> </span><span class="s">&gt;</span><span class="nv"> </span><span class="s">42)</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">"Above</span><span class="nv"> </span><span class="s">42";</span><span class="nv"> </span><span class="s">else</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">"Below</span><span class="nv"> </span><span class="s">42"</span><span class="nv"> </span><span class="s">]]]'</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="no">[[[</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="no">if (entity.state &gt; 42)</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">      </span><span class="no">return &quot;Above 42&quot;;</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">      </span><span class="no">return "Above 42";</span>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="no">else</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">      </span><span class="no">return &quot;Below 42&quot;;</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">      </span><span class="no">return "Below 42";</span>
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="no">]]]</span>
 </span></code></pre></div>
 <p>Those are the configuration fields which support templating:</p>
@@ -1400,7 +1423,7 @@
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">custom:button-card</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nt">variables</span><span class="p">:</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">my_entity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">switch.skylight</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nt">entity</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.my_entity;</span><span class="nv"> </span><span class="s">]]]&#39;</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nt">entity</span><span class="p">:</span><span class="w"> </span><span class="s">'[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.my_entity;</span><span class="nv"> </span><span class="s">]]]'</span>
 </span></code></pre></div>
 <h2 id="js-templates-helpers">JS Templates helpers<a class="headerlink" href="#js-templates-helpers" title="Permanent link">&para;</a></h2>
 <p>Inside the javascript code, you'll have access to those variables:</p>
@@ -1473,9 +1496,9 @@
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">color</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">red</span>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nt">styles</span><span class="p">:</span>
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="nt">icon</span><span class="p">:</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">color</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.color;</span><span class="nv"> </span><span class="s">]]]&#39;</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">color</span><span class="p">:</span><span class="w"> </span><span class="s">'[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.color;</span><span class="nv"> </span><span class="s">]]]'</span>
 </span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span>
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">color</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.color;</span><span class="nv"> </span><span class="s">]]]&#39;</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">color</span><span class="p">:</span><span class="w"> </span><span class="s">'[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.color;</span><span class="nv"> </span><span class="s">]]]'</span>
 </span></code></pre></div>
 </li>
 <li>
@@ -1485,7 +1508,7 @@
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nt">variables</span><span class="p">:</span>
 </span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nt">color_on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">green</span>
 </span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="nt">color_off</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">red</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="nt">is_on</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">entity.state</span><span class="nv"> </span><span class="s">===</span><span class="nv"> </span><span class="s">&quot;on&quot;;</span><span class="nv"> </span><span class="s">]]]&#39;</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="nt">is_on</span><span class="p">:</span><span class="w"> </span><span class="s">'[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">entity.state</span><span class="nv"> </span><span class="s">===</span><span class="nv"> </span><span class="s">"on";</span><span class="nv"> </span><span class="s">]]]'</span>
 </span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="nt">color</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
 </span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span><span class="no">[[[</span>
 </span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">      </span><span class="no">if (variables.is_on) {</span>
@@ -1496,9 +1519,9 @@
 </span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">    </span><span class="no">]]]</span>
 </span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="nt">styles</span><span class="p">:</span>
 </span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">  </span><span class="nt">icon</span><span class="p">:</span>
-</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">color</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.color;</span><span class="nv"> </span><span class="s">]]]&#39;</span>
+</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">color</span><span class="p">:</span><span class="w"> </span><span class="s">'[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.color;</span><span class="nv"> </span><span class="s">]]]'</span>
 </span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span>
-</span><span id="__span-3-19"><a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">color</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.color;</span><span class="nv"> </span><span class="s">]]]&#39;</span>
+</span><span id="__span-3-19"><a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">color</span><span class="p">:</span><span class="w"> </span><span class="s">'[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.color;</span><span class="nv"> </span><span class="s">]]]'</span>
 </span></code></pre></div>
 </li>
 <li>
@@ -1511,9 +1534,9 @@
 </span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">        </span><span class="no">return `${str} from myFunc()`;</span>
 </span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">      </span><span class="no">}</span>
 </span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">    </span><span class="no">]]]</span>
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.myFunc(&quot;Nice</span><span class="nv"> </span><span class="s">Name&quot;);</span><span class="nv"> </span><span class="s">]]]&#39;</span><span class="w"> </span><span class="c1"># (1)!</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">'[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.myFunc("Nice</span><span class="nv"> </span><span class="s">Name");</span><span class="nv"> </span><span class="s">]]]'</span><span class="w"> </span><span class="c1"># (1)!</span>
 </span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="nt">show_label</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.myFunc(&quot;Nice</span><span class="nv"> </span><span class="s">Label&quot;);</span><span class="nv"> </span><span class="s">]]]&#39;</span><span class="w"> </span><span class="c1"># (2)!</span>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="s">'[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.myFunc("Nice</span><span class="nv"> </span><span class="s">Label");</span><span class="nv"> </span><span class="s">]]]'</span><span class="w"> </span><span class="c1"># (2)!</span>
 </span></code></pre></div>
 <ol>
 <li>Would return <code>Nice Name from myFunc()</code></li>
@@ -1529,17 +1552,17 @@
 <p>This works:</p>
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">variables</span><span class="p">:</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">zindex</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.zindex</span><span class="nv"> </span><span class="s">+</span><span class="nv"> </span><span class="s">2;</span><span class="nv"> </span><span class="s">]]]&#39;</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.value;</span><span class="nv"> </span><span class="s">]]]&#39;</span><span class="w"> </span><span class="c1"># (1)!</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="s">'[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.zindex</span><span class="nv"> </span><span class="s">+</span><span class="nv"> </span><span class="s">2;</span><span class="nv"> </span><span class="s">]]]'</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">'[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.value;</span><span class="nv"> </span><span class="s">]]]'</span><span class="w"> </span><span class="c1"># (1)!</span>
 </span></code></pre></div>
 <ol>
 <li>would return <code>4</code></li>
 </ol>
 <p>This doesn't work:</p>
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nt">variables</span><span class="p">:</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">zindex</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.value;</span><span class="nv"> </span><span class="s">]]]&#39;</span>
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.zindex</span><span class="nv"> </span><span class="s">+</span><span class="nv"> </span><span class="s">2;</span><span class="nv"> </span><span class="s">]]]&#39;</span>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.value;</span><span class="nv"> </span><span class="s">]]]&#39;</span><span class="w"> </span><span class="c1"># (1)!</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">zindex</span><span class="p">:</span><span class="w"> </span><span class="s">'[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.value;</span><span class="nv"> </span><span class="s">]]]'</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="s">'[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.zindex</span><span class="nv"> </span><span class="s">+</span><span class="nv"> </span><span class="s">2;</span><span class="nv"> </span><span class="s">]]]'</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">'[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">variables.value;</span><span class="nv"> </span><span class="s">]]]'</span><span class="w"> </span><span class="c1"># (1)!</span>
 </span></code></pre></div>
 <ol>
 <li>This would fail because both variables depend on each other creating a loop.</li>
@@ -1549,7 +1572,7 @@
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nt">variables</span><span class="p">:</span>
 </span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nt">varName</span><span class="p">:</span>
 </span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">    </span><span class="nt">force_eval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">    </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;[[[</span><span class="nv"> </span><span class="s">JS</span><span class="nv"> </span><span class="s">code</span><span class="nv"> </span><span class="s">here</span><span class="nv"> </span><span class="s">]]]&#39;</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">    </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="s">'[[[</span><span class="nv"> </span><span class="s">JS</span><span class="nv"> </span><span class="s">code</span><span class="nv"> </span><span class="s">here</span><span class="nv"> </span><span class="s">]]]'</span>
 </span></code></pre></div>
 <p>An example:</p>
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">custom:button-card</span>
@@ -1563,7 +1586,7 @@
 </span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">          </span><span class="no">window.myFunction = (str) =&gt; { return `Hi from ${str}` }</span>
 </span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">        </span><span class="no">}</span>
 </span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">      </span><span class="no">]]]</span>
-</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">window.myFunction(&quot;name&quot;);</span><span class="nv"> </span><span class="s">]]]&#39;</span>
+</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">'[[[</span><span class="nv"> </span><span class="s">return</span><span class="nv"> </span><span class="s">window.myFunction("name");</span><span class="nv"> </span><span class="s">]]]'</span>
 </span></code></pre></div>
 
 
