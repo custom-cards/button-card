@@ -536,7 +536,7 @@ class ButtonCard extends LitElement {
   }
 
   protected shouldUpdate(changedProps: PropertyValues): boolean {
-    if (changedProps.has('_config') || changedProps.has('_configError')) {
+    if (changedProps.has('_config') || changedProps.has('_configError') || changedProps.has('preview')) {
       return true;
     }
 
