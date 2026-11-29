@@ -810,7 +810,7 @@ class ButtonCard extends LitElement {
         if (entityAreaId) {
           return this._hass!.areas?.[entityAreaId]?.name;
         } else if (deviceAreaId) {
-          return this._hass!.areas?.[deviceAreaId].name;
+          return this._hass!.areas?.[deviceAreaId]?.name;
         }
         return undefined;
       },
