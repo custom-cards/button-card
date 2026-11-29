@@ -569,7 +569,6 @@ class ButtonCard extends LitElement {
         const el = this._cards[element];
         el.preview = this.preview;
       });
-      this._computeHidden();
     }
   }
 
