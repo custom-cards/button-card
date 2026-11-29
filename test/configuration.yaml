@@ -29,69 +29,74 @@ homeassistant:
   media_dirs:
     localmedia: /config/www/workspace/test/www/media-source/
 
-switch:
-  - platform: template
-    switches:
-      skylight:
-        value_template: "{{ states('input_number.test') | int == 255 }}"
+template:
+  - switch:
+      - default_entity_id: switch.skylight
+        name: Skylight
+        state: "{{ states('input_number.test') | int == 255 }}"
         turn_on:
-          service: input_number.set_value
-          data:
+          action: input_number.set_value
+          target:
             entity_id: input_number.test
-            value: '255'
+          data:
+            value: 255
         turn_off:
-          service: input_number.set_value
-          data:
+          action: input_number.set_value
+          target:
             entity_id: input_number.test
-            value: '0'
+          data:
+            value: 0
 
-sensor:
-  - platform: template
-    sensors:
-      sensor1:
-        value_template: "{{ states('input_number.test') }}"
+    sensor:
+      - default_entity_id: sensor.sensor1
+        name: sensor1
+        state: "{{ states('input_number.test') }}"
         unit_of_measurement: Kb/s
-      raspi_cpu:
-        value_template: "{{ ((states('input_number.test') | int) / 255 * 100) | int }}"
+      - default_entity_id: sensor.raspi_cpu
+        name: raspi_cpu
+        state: "{{ ((states('input_number.test') | int) / 255 * 100) | int }}"
         unit_of_measurement: '%'
-      raspi_ram:
-        value_template: "{{ ((states('input_number.test') | int) / 255 * 100) | int }}"
+      - default_entity_id: sensor.raspi_ram
+        name: raspi_ram
+        state: "{{ ((states('input_number.test') | int) / 255 * 100) | int }}"
         unit_of_measurement: '%'
-      raspi_sd:
-        value_template: "{{ ((states('input_number.test') | int) / 255 * 100) | int }}"
+      - default_entity_id: sensor.raspi_sd
+        name: raspi_sd
+        state: "{{ ((states('input_number.test') | int) / 255 * 100) | int }}"
         unit_of_measurement: '%'
-      raspi_temp:
-        value_template: "{{ ((states('input_number.test') | int) / 255 * 100) | int }}"
+      - default_entity_id: sensor.raspi_temp
+        name: raspi_temp
+        state: "{{ ((states('input_number.test') | int) / 255 * 100) | int }}"
         unit_of_measurement: '°C'
 
-binary_sensor:
-  - platform: template
-    sensors:
-      bsensor1:
-        friendly_name: Binary 1
-        value_template: "{{ states('switch.skylight') == 'on' }}"
+    binary_sensor:
+      - default_entity_id: binary_sensor.bsensor1
+        name: Binary 1
+        state: "{{ is_state('switch.skylight', 'on') }}"
         device_class: door
 
-light:
-  - platform: template
-    lights:
-      test_light:
-        friendly_name: 'Test Light'
-        level_template: '{{ states.sensor.sensor1.state | int }}'
-        value_template: '{{ states.sensor.sensor1.state | int > 0 }}'
+    light:
+      - default_entity_id: light.test_light
+        name: Test Light
+        level: "{{ states('sensor.sensor1') | int(0) }}"
+        state: "{{ states('sensor.sensor1') | int(0) > 0 }}"
         turn_on:
-          service: input_number.set_value
-          data:
+          action: input_number.set_value
+          target:
             entity_id: input_number.test
-            value: '255'
+          data:
+            value: 255
         turn_off:
-          service: input_number.set_value
-          data:
+          action: input_number.set_value
+          target:
             entity_id: input_number.test
-            value: '0'
+          data:
+            value: 0
         set_level:
-          service: input_number.set_value
-          data_template:
+          action: input_number.set_value
+          target:
+            entity_id: input_number.test
+          data:
             value: '{{ brightness }}'
 
 alarm_control_panel:
