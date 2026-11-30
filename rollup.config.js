@@ -35,7 +35,7 @@ const plugins = [
         '@babel/preset-env',
         {
           targets: {
-            browsers: ['last 2 versions', 'Android >= 5', 'Chrome >= 60', 'Firefox ESR', 'Safari >= 9'],
+            browsers: ['supports es6-module'],
           },
           modules: false,
         },
