@@ -1,3 +1,9 @@
+## [7.1.1](https://github.com/custom-cards/button-card/compare/v7.1.0...v7.1.1) (2026-11-30)
+
+### Bug Fixes
+
+* **build:** don't transpile classes, which broke list rendering ([#1236](https://github.com/custom-cards/button-card/issues/1236)) ([#1237](https://github.com/custom-cards/button-card/issues/1237)) ([45c1b1e](https://github.com/custom-cards/button-card/commit/45c1b1e119547f2fcffd8fac0e8ecb68b20b7f4c))
+
 ## [7.1.0](https://github.com/custom-cards/button-card/compare/v7.0.1...v7.1.0) (2026-11-29)
 
 ### Features
