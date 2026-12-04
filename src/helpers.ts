@@ -9,7 +9,7 @@ import {
   SECTIONS_VIEW_LAYOUT,
 } from './types/lovelace';
 import { StateConfig } from './types/types';
-import { HassEntity, HassEntityAttributeBase, HassEntityBase } from 'home-assistant-js-websocket';
+import { HassEntityState, HassEntityStateAttributeBase, HassEntityStateBase } from 'home-assistant-js-websocket';
 import { OFF, UNAVAILABLE, isUnavailableState } from './common/const';
 
 export const atLeastVersion = (version: string, major: number, minor: number): boolean => {
@@ -25,7 +25,7 @@ export function computeEntity(entityId: string): string {
   return entityId.slice(entityId.indexOf('.') + 1);
 }
 
-export const computeStateDomain = (stateObj: HassEntity) => computeDomain(stateObj.entity_id);
+export const computeStateDomain = (stateObj: HassEntityState) => computeDomain(stateObj.entity_id);
 
 export function getColorFromVariable(elt: Element, color: string): string {
   const colorArray: string[] = [];
@@ -244,14 +244,14 @@ export function slugify(value: string, delimiter = '_'): string {
     .replace(new RegExp(`${delimiter}+$`), ''); // Trim delimiter from end of text
 }
 
-interface GroupEntityAttributes extends HassEntityAttributeBase {
+interface GroupEntityAttributes extends HassEntityStateAttributeBase {
   entity_id: string[];
   order: number;
   auto?: boolean;
   view?: boolean;
   control?: 'hidden';
 }
-export interface GroupEntity extends HassEntityBase {
+export interface GroupEntity extends HassEntityStateBase {
   attributes: GroupEntityAttributes;
 }
 
@@ -261,7 +261,7 @@ export const computeGroupDomain = (stateObj: GroupEntity): string | undefined =>
   return uniqueDomains.length === 1 ? uniqueDomains[0] : undefined;
 };
 
-export function stateActive(stateObj: HassEntity | undefined, state?: string): boolean {
+export function stateActive(stateObj: HassEntityState | undefined, state?: string): boolean {
   if (stateObj === undefined) {
     return false;
   }
@@ -377,7 +377,7 @@ export function secondsToDuration(d: number): string | null {
   return null;
 }
 
-export function isNumericFromAttributes(attributes: HassEntityAttributeBase): boolean {
+export function isNumericFromAttributes(attributes: HassEntityStateAttributeBase): boolean {
   return !!attributes.unit_of_measurement || !!attributes.state_class;
 }
 
@@ -420,7 +420,7 @@ export const findEntities = (
   entities: string[],
   entitiesFallback: string[],
   includeDomains?: string[],
-  entityFilter?: (stateObj: HassEntity) => boolean,
+  entityFilter?: (stateObj: HassEntityState) => boolean,
 ) => {
   const conditions: ((value: string) => boolean)[] = [];
 

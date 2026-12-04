@@ -5,7 +5,7 @@ import { until } from 'lit/directives/until.js';
 import { styleMap, StyleInfo } from 'lit-html/directives/style-map.js';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { classMap, ClassInfo } from 'lit-html/directives/class-map.js';
-import { HassEntities, HassEntity } from 'home-assistant-js-websocket';
+import { HassEntityStates, HassEntityState } from 'home-assistant-js-websocket';
 import { LovelaceCard } from './types/lovelace';
 import {
   ButtonCardConfig,
@@ -219,9 +219,9 @@ class ButtonCard extends LitElement {
 
   private _pHass?: HomeAssistant;
 
-  private _pStates?: HassEntities;
+  private _pStates?: HassEntityStates;
 
-  private _stateObj: HassEntity | undefined;
+  private _stateObj: HassEntityState | undefined;
 
   private _evaluatedVariables: EvaluatedVariables = {};
 
@@ -318,7 +318,7 @@ class ButtonCard extends LitElement {
     }
   }
 
-  private _createStateProxy(): HassEntities {
+  private _createStateProxy(): HassEntityStates {
     return new Proxy(
       {},
       {
@@ -639,7 +639,7 @@ class ButtonCard extends LitElement {
     }
   }
 
-  private _startInterval(stateObj: HassEntity | undefined): void {
+  private _startInterval(stateObj: HassEntityState | undefined): void {
     this._clearInterval();
     if (!stateObj) {
       // timer entity doesn't exist (yet), nothing to count down
@@ -653,13 +653,13 @@ class ButtonCard extends LitElement {
     }
   }
 
-  private _calculateRemaining(stateObj: HassEntity): void {
+  private _calculateRemaining(stateObj: HassEntityState): void {
     if (stateObj.attributes.remaining) {
       this._timeRemaining = timerTimeRemaining(stateObj);
     }
   }
 
-  private _computeTimeDisplay(stateObj: HassEntity): string | undefined | null {
+  private _computeTimeDisplay(stateObj: HassEntityState): string | undefined | null {
     if (!stateObj) {
       return undefined;
     }
@@ -667,7 +667,7 @@ class ButtonCard extends LitElement {
     return secondsToDuration(this._timeRemaining || durationToSeconds(stateObj.attributes.duration));
   }
 
-  private _getMatchingConfigState(state: HassEntity | undefined): StateConfig | undefined {
+  private _getMatchingConfigState(state: HassEntityState | undefined): StateConfig | undefined {
     if (!this._config!.state) {
       return undefined;
     }
@@ -717,7 +717,7 @@ class ButtonCard extends LitElement {
   }
 
   private _localize(
-    stateObj: HassEntity,
+    stateObj: HassEntityState,
     state?: string,
     numeric_precision?: number | 'card',
     show_units = true,
@@ -851,7 +851,7 @@ class ButtonCard extends LitElement {
     };
   }
 
-  private _evalTemplate(state: HassEntity | undefined, func: any): any {
+  private _evalTemplate(state: HassEntityState | undefined, func: any): any {
     try {
       this._templateHelpers ??= this._getTemplateHelpers();
       return compileTemplate(func).call(
@@ -872,12 +872,12 @@ class ButtonCard extends LitElement {
     }
   }
 
-  private _objectEvalTemplate(state: HassEntity | undefined, obj: any | undefined): any {
+  private _objectEvalTemplate(state: HassEntityState | undefined, obj: any | undefined): any {
     const objClone = copy(obj);
     return this._getTemplateOrValue(state, objClone);
   }
 
-  private _getTemplateOrValue(state: HassEntity | undefined, value: any | undefined): any | undefined {
+  private _getTemplateOrValue(state: HassEntityState | undefined, value: any | undefined): any | undefined {
     if (['number', 'boolean', 'function'].includes(typeof value)) return value;
     if (!value) return value;
     if (typeof value === 'object') {
@@ -902,7 +902,7 @@ class ButtonCard extends LitElement {
   }
 
   private _getColorForLightEntity(
-    state: HassEntity | undefined,
+    state: HassEntityState | undefined,
     useTemperature: boolean,
     cardColorType?: ColorType,
   ): string {
@@ -943,7 +943,7 @@ class ButtonCard extends LitElement {
     return color;
   }
 
-  private _buildCssColorAttribute(state: HassEntity | undefined, configState: StateConfig | undefined): string {
+  private _buildCssColorAttribute(state: HassEntityState | undefined, configState: StateConfig | undefined): string {
     let colorValue = '';
     let color: undefined | string;
     if (configState?.color) {
@@ -971,7 +971,7 @@ class ButtonCard extends LitElement {
     return color;
   }
 
-  private _buildIcon(state: HassEntity | undefined, configState: StateConfig | undefined): string | undefined {
+  private _buildIcon(state: HassEntityState | undefined, configState: StateConfig | undefined): string | undefined {
     if (!this._config!.show_icon) {
       return undefined;
     }
@@ -986,7 +986,7 @@ class ButtonCard extends LitElement {
     return this._getTemplateOrValue(state, icon);
   }
 
-  private _buildEntityPicture(state: HassEntity | undefined, configState: StateConfig | undefined): EntityPicture {
+  private _buildEntityPicture(state: HassEntityState | undefined, configState: StateConfig | undefined): EntityPicture {
     if (!this._config!.show_entity_picture || (!state && !configState && !this._config!.entity_picture)) {
       return undefined;
     }
@@ -1009,7 +1009,7 @@ class ButtonCard extends LitElement {
   }
 
   private _buildStyleGeneric(
-    state: HassEntity | undefined,
+    state: HassEntityState | undefined,
     configState: StateConfig | undefined,
     styleType: string,
   ): StyleInfo {
@@ -1031,7 +1031,7 @@ class ButtonCard extends LitElement {
     return style;
   }
 
-  private _buildName(state: HassEntity | undefined, configState: StateConfig | undefined): string | undefined {
+  private _buildName(state: HassEntityState | undefined, configState: StateConfig | undefined): string | undefined {
     if (this._config!.show_name === false) {
       return undefined;
     }
@@ -1047,7 +1047,7 @@ class ButtonCard extends LitElement {
   }
 
   private _formatEntityName(
-    state: HassEntity | undefined,
+    state: HassEntityState | undefined,
     name: EntityNameItem | EntityNameItem[] | undefined,
   ): string | undefined {
     const items = name === undefined ? undefined : Array.isArray(name) ? name : [name];
@@ -1064,7 +1064,7 @@ class ButtonCard extends LitElement {
     return state.attributes?.friendly_name || computeEntity(state.entity_id);
   }
 
-  private _buildStateString(stateObj: HassEntity | undefined): string | undefined | null {
+  private _buildStateString(stateObj: HassEntityState | undefined): string | undefined | null {
     let stateString: string | undefined | null;
     if (this._config!.show_state && stateObj && stateObj.state) {
       if (computeDomain(stateObj.entity_id) === 'timer') {
@@ -1104,7 +1104,7 @@ class ButtonCard extends LitElement {
     return stateString;
   }
 
-  private _buildLastChanged(state: HassEntity | undefined, style: StyleInfo): TemplateResult | undefined {
+  private _buildLastChanged(state: HassEntityState | undefined, style: StyleInfo): TemplateResult | undefined {
     return this._config!.show_last_changed && state
       ? html`
           <ha-relative-time
@@ -1118,7 +1118,7 @@ class ButtonCard extends LitElement {
       : undefined;
   }
 
-  private _buildLabel(state: HassEntity | undefined, configState: StateConfig | undefined): string | undefined {
+  private _buildLabel(state: HassEntityState | undefined, configState: StateConfig | undefined): string | undefined {
     if (!this._config!.show_label) {
       return undefined;
     }
@@ -1133,7 +1133,7 @@ class ButtonCard extends LitElement {
     return this._getTemplateOrValue(state, label);
   }
 
-  private _buildCustomFields(state: HassEntity | undefined, configState: StateConfig | undefined): TemplateResult {
+  private _buildCustomFields(state: HassEntityState | undefined, configState: StateConfig | undefined): TemplateResult {
     let result = html``;
     const fields: any = {};
     const cards: any = {};
@@ -1226,7 +1226,7 @@ class ButtonCard extends LitElement {
   // updates fields and cards in place
   private _buildCustomFieldFromObject(
     customFieldObj: CustomFields | undefined,
-    state: HassEntity | undefined,
+    state: HassEntityState | undefined,
     fields: any,
     cards: any,
   ): void {
@@ -1247,7 +1247,7 @@ class ButtonCard extends LitElement {
 
   private _buildCustomFieldsFromString(
     customFieldsString: string | undefined,
-    state: HassEntity | undefined,
+    state: HassEntityState | undefined,
     fields: any,
     cards: any,
   ): void {
@@ -1280,7 +1280,7 @@ class ButtonCard extends LitElement {
     });
   }
 
-  private _isActionDoingSomething(state: HassEntity | undefined, actionConfig: any | undefined): boolean {
+  private _isActionDoingSomething(state: HassEntityState | undefined, actionConfig: any | undefined): boolean {
     if (!actionConfig) return false;
     if (typeof actionConfig === 'string') {
       const evaledActionObj = this._getTemplateOrValue(state, actionConfig);
@@ -1292,7 +1292,7 @@ class ButtonCard extends LitElement {
     return false;
   }
 
-  private _computeIsClickable(state: HassEntity | undefined, configState: StateConfig | undefined): void {
+  private _computeIsClickable(state: HassEntityState | undefined, configState: StateConfig | undefined): void {
     const tapActive = this._isActionDoingSomething(state, this._config!.tap_action);
     const holdActive = this._isActionDoingSomething(state, this._config!.hold_action);
     const doubleTapActive = this._isActionDoingSomething(state, this._config!.double_tap_action);
@@ -1540,7 +1540,7 @@ class ButtonCard extends LitElement {
   }
 
   private _buttonContent(
-    state: HassEntity | undefined,
+    state: HassEntityState | undefined,
     configState: StateConfig | undefined,
     color: string,
   ): TemplateResult {
@@ -1569,7 +1569,7 @@ class ButtonCard extends LitElement {
   }
 
   private _gridHtml(
-    state: HassEntity | undefined,
+    state: HassEntityState | undefined,
     configState: StateConfig | undefined,
     containerClass: string,
     color: string,
@@ -1619,7 +1619,7 @@ class ButtonCard extends LitElement {
   }
 
   private _getIconHtml(
-    state: HassEntity | undefined,
+    state: HassEntityState | undefined,
     configState: StateConfig | undefined,
     color: string,
   ): TemplateResult | undefined {

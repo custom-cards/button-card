@@ -1,7 +1,7 @@
-import { HassEntity } from 'home-assistant-js-websocket';
+import { HassEntityState } from 'home-assistant-js-websocket';
 import { durationToSeconds } from '../helpers';
 
-export const timerTimeRemaining = (stateObj: HassEntity): undefined | number => {
+export const timerTimeRemaining = (stateObj: HassEntityState): undefined | number => {
   if (!stateObj.attributes.remaining) {
     return undefined;
   }
