@@ -1,5 +1,5 @@
 /** Return an color representing a state. */
-import { HassEntity } from 'home-assistant-js-websocket';
+import { HassEntityState } from 'home-assistant-js-websocket';
 import { OVERRIDE_CARD_BACKGROUND_COLOR_COLOR_TYPE, OVERRIDE_CARD_BACKGROUND_COLOR_COLORS, UNAVAILABLE } from './const';
 import { computeGroupDomain, GroupEntity } from '../helpers';
 import { computeCssVariable } from '../helpers';
@@ -38,7 +38,11 @@ const STATE_COLORED_DOMAIN = new Set([
   'vacuum',
 ]);
 
-export const stateColorCss = (stateObj: HassEntity, state?: string, cardColorType?: ColorType): undefined | string => {
+export const stateColorCss = (
+  stateObj: HassEntityState,
+  state?: string,
+  cardColorType?: ColorType,
+): undefined | string => {
   const compareState = state !== undefined ? state : stateObj?.state;
   if (compareState === UNAVAILABLE) {
     return `var(--state-unavailable-color)`;
@@ -54,7 +58,7 @@ export const stateColorCss = (stateObj: HassEntity, state?: string, cardColorTyp
 
 export const domainStateColorProperties = (
   domain: string,
-  stateObj: HassEntity,
+  stateObj: HassEntityState,
   state?: string,
   cardColorType?: ColorType,
 ): string[] => {
@@ -86,7 +90,7 @@ export const domainStateColorProperties = (
 };
 
 export const stateColorProperties = (
-  stateObj: HassEntity,
+  stateObj: HassEntityState,
   state?: string,
   cardColorType?: ColorType,
 ): string[] | undefined => {
@@ -120,7 +124,7 @@ export const stateColorProperties = (
   return undefined;
 };
 
-export const stateColorBrightness = (stateObj: HassEntity): string => {
+export const stateColorBrightness = (stateObj: HassEntityState): string => {
   if (stateObj.attributes.brightness && computeDomain(stateObj.entity_id) !== 'plant') {
     // lowest brightness will be around 50% (that's pretty dark)
     const brightness = stateObj.attributes.brightness;

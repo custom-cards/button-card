@@ -1,4 +1,4 @@
-import { HassConfig, HassEntity } from 'home-assistant-js-websocket';
+import { HassConfig, HassEntityState } from 'home-assistant-js-websocket';
 import { computeDomain, isNumericFromAttributes } from '../helpers';
 import { formatNumber, getNumberFormatOptions, blankBeforePercent } from './format_number';
 import {
@@ -20,7 +20,7 @@ const UNKNOWN = 'unknown';
 
 export const computeStateDisplaySingleEntity = (
   localize: LocalizeFunc,
-  stateObj: HassEntity,
+  stateObj: HassEntityState,
   locale: FrontendLocaleData,
   config: HassConfig,
   entity: EntityRegistryDisplayEntry | undefined,
@@ -40,7 +40,7 @@ export const computeStateDisplaySingleEntity = (
 
 export const computeStateDisplay = (
   localize: LocalizeFunc,
-  stateObj: HassEntity,
+  stateObj: HassEntityState,
   locale: FrontendLocaleData,
   config: HassConfig,
   entities: HomeAssistant['entities'],
@@ -96,7 +96,7 @@ export const computeStateDisplayFromEntityAttributes = (
           currency: buttonConfig?.units || attributes.unit_of_measurement,
           minimumFractionDigits: 2,
           // Override monetary options with number format
-          ...getNumberFormatOptions({ state, attributes } as HassEntity, buttonConfig?.numeric_precision, entity),
+          ...getNumberFormatOptions({ state, attributes } as HassEntityState, buttonConfig?.numeric_precision, entity),
         });
       } catch (_err) {
         // fallback to default
@@ -115,7 +115,7 @@ export const computeStateDisplayFromEntityAttributes = (
     return `${formatNumber(
       state,
       locale,
-      getNumberFormatOptions({ state, attributes } as HassEntity, buttonConfig?.numeric_precision, entity),
+      getNumberFormatOptions({ state, attributes } as HassEntityState, buttonConfig?.numeric_precision, entity),
     )}${unit}`;
   }
 
@@ -166,7 +166,7 @@ export const computeStateDisplayFromEntityAttributes = (
     return formatNumber(
       state,
       locale,
-      getNumberFormatOptions({ state, attributes } as HassEntity, buttonConfig?.numeric_precision, entity),
+      getNumberFormatOptions({ state, attributes } as HassEntityState, buttonConfig?.numeric_precision, entity),
     );
   }
 

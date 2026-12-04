@@ -2,8 +2,8 @@ import {
   Auth,
   Connection,
   HassConfig,
-  HassEntities,
-  HassEntity,
+  HassEntityStates,
+  HassEntityState,
   HassServiceTarget,
   HassServices,
   MessageBase,
@@ -127,12 +127,12 @@ export interface HomeAssistant {
   auth: Auth;
   connection: Connection;
   connected: boolean;
-  states: HassEntities;
+  states: HassEntityStates;
   entities: { [id: string]: EntityRegistryDisplayEntry };
   devices: { [id: string]: DeviceRegistryEntry };
   areas: { [id: string]: AreaRegistryEntry };
   formatEntityName?: (
-    stateObj: HassEntity,
+    stateObj: HassEntityState,
     name?: EntityNameItem | EntityNameItem[],
     options?: { separator?: string },
   ) => string;

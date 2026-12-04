@@ -68,7 +68,7 @@
   "dependencies": {
     "@ctrl/tinycolor": "^4.2.0",
     "fast-copy": "^4.0.3",
-    "home-assistant-js-websocket": "^9.6.0",
+    "home-assistant-js-websocket": "^9.9.0",
     "lit": "^3.3.2",
     "lit-element": "^4.2.2",
     "lit-html": "^3.3.2",

@@ -1,4 +1,4 @@
-import type { HassEntityAttributeBase, HassEntityBase } from 'home-assistant-js-websocket';
+import type { HassEntityStateAttributeBase, HassEntityStateBase } from 'home-assistant-js-websocket';
 import { BINARY_STATE_ON } from './const';
 import { supportsFeature, supportsFeatureFromAttributes } from './supports-features';
 
@@ -8,7 +8,7 @@ export const UPDATE_SUPPORT_PROGRESS = 4;
 export const UPDATE_SUPPORT_BACKUP = 8;
 export const UPDATE_SUPPORT_RELEASE_NOTES = 16;
 
-interface UpdateEntityAttributes extends HassEntityAttributeBase {
+interface UpdateEntityAttributes extends HassEntityStateAttributeBase {
   auto_update: boolean | null;
   installed_version: string | null;
   in_progress: boolean | number;
@@ -19,7 +19,7 @@ interface UpdateEntityAttributes extends HassEntityAttributeBase {
   title: string | null;
 }
 
-export interface UpdateEntity extends HassEntityBase {
+export interface UpdateEntity extends HassEntityStateBase {
   attributes: UpdateEntityAttributes;
 }
 
