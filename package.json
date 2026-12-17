@@ -5,13 +5,13 @@
   "main": "dist/button-card.js",
   "type": "module",
   "scripts": {
-    "build": "npm run lint && npm run rollup",
+    "build": "npm run lint && npm run typecheck && npm run rollup",
     "rollup": "rollup -c",
-    "babel": "babel dist/button-card.js --out-file dist/button-card.js",
     "lint": "eslint src/*.ts",
     "watch": "rollup -c --watch",
     "postversion": "npm run build",
-    "audit-fix": "npx yarn-audit-fix"
+    "audit-fix": "npx yarn-audit-fix",
+    "typecheck": "tsc --noEmit"
   },
   "repository": {
     "type": "git",
@@ -31,13 +31,8 @@
   },
   "homepage": "https://github.com/custom-cards/button-card#readme",
   "devDependencies": {
-    "@babel/core": "^7.29.0",
-    "@babel/plugin-proposal-class-properties": "^7.12.1",
-    "@babel/plugin-proposal-decorators": "^7.29.0",
-    "@babel/preset-env": "^7.29.2",
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^10.0.1",
-    "@rollup/plugin-babel": "^7.0.0",
     "@rollup/plugin-commonjs": "^29.0.2",
     "@rollup/plugin-json": "^6.1.0",
     "@rollup/plugin-node-resolve": "^16.0.3",
@@ -51,14 +46,15 @@
     "@typescript-eslint/eslint-plugin": "^8.58.2",
     "@typescript-eslint/parser": "^8.58.2",
     "conventional-changelog-conventionalcommits": "^9.3.1",
+    "esbuild": "^0.28.2",
     "eslint": "10.2.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.5",
     "npm": "^11.12.1",
     "prettier": "^3.8.3",
     "rollup": "^4.60.1",
+    "rollup-plugin-esbuild": "^6.2.1",
     "rollup-plugin-serve": "^3.0.0",
-    "rollup-plugin-typescript2": "^0.37.0",
     "semantic-release": "^25.0.3",
     "ts-lit-plugin": "^2.0.2",
     "typescript": "^6.0.3",
@@ -68,12 +64,15 @@
   "dependencies": {
     "@ctrl/tinycolor": "^4.2.0",
     "fast-copy": "^4.0.3",
-    "home-assistant-js-websocket": "^9.6.0",
+    "home-assistant-js-websocket": "^9.9.0",
     "lit": "^3.3.2",
     "lit-element": "^4.2.2",
     "lit-html": "^3.3.2",
     "memoize-one": "^6.0.0",
     "parse-duration": "^2.1.6",
     "yaml": "^2.8.3"
+  },
+  "resolutions": {
+    "lodash": "4.18.1"
   }
 }
