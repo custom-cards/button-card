@@ -105,9 +105,6 @@ export const getNumberFormatOptions = (
   if (Number.isInteger(Number(entityState.attributes?.step)) && Number.isInteger(Number(entityState.state))) {
     return { maximumFractionDigits: 0 };
   }
-  if (entityState.attributes.step != null) {
-    return { maximumFractionDigits: Math.ceil(Math.log10(1 / entityState.attributes.step)) };
-  }
   return undefined;
 };
 
