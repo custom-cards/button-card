@@ -5,3 +5,5 @@
 /dist/**
 test-*.html
 docs/public
+/.github/release/node_modules/
+/.github/release/package-lock.json

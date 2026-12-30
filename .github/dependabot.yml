@@ -31,6 +31,17 @@ updates:
       # Must match the Node.js version used in the workflows
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
+  # Release tools, kept out of the main lockfile
+  - package-ecosystem: 'npm'
+    directory: '/.github/release'
+    schedule:
+      interval: 'weekly'
+    target-branch: 'dev'
+    cooldown:
+      default-days: 7
+    groups:
+      release:
+        patterns: ['*']
   - package-ecosystem: 'pip'
     directory: '/docs'
     schedule:
