@@ -1,3 +1,10 @@
+## [7.1.2-dev.1](https://github.com/custom-cards/button-card/compare/v7.1.1...v7.1.2-dev.1) (2026-12-30)
+
+### Bug Fixes
+
+* **state:** apply precision and currency when the number format is None ([#1247](https://github.com/custom-cards/button-card/issues/1247)) ([191da2a](https://github.com/custom-cards/button-card/commit/191da2ac087674c4716a8af308c5fa4c1fb81c3b))
+* **state:** show the same decimals as Home Assistant for entities with a step ([#1245](https://github.com/custom-cards/button-card/issues/1245)) ([5a98a44](https://github.com/custom-cards/button-card/commit/5a98a447c2cb172f25f3c6f9a292b3adc88d7ffb))
+
 ## [7.1.1](https://github.com/custom-cards/button-card/compare/v7.1.0...v7.1.1) (2026-11-30)
 
 ### Bug Fixes
