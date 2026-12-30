@@ -79,7 +79,7 @@
   "resolutions": {
     "lodash": "4.18.1",
     "minimatch": "11.0.25",
-    "tar": "8.2.1",
+    "tar": "8.2.2",
     "glob": "14.0.6"
   }
 }
