@@ -1,13 +1,20 @@
 {
   "name": "Button Card Development",
   "image": "romrider/hass-custom-devcontainer:latest",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "containerEnv": {
+    "GH_CONFIG_DIR": "/home/vscode/.gh"
+  },
   "runArgs": ["--env-file", "${localWorkspaceFolder}/test/.env"],
   "appPort": ["${localEnv:BUTTONCARD_HA_HOST:8123}:8123", "${localEnv:BUTTONCARD_DIST_HOST:5000}:5000"],
-  "postCreateCommand": "yarn install --frozen-lockfile && uv pip install -r docs/requirements.txt",
+  "postCreateCommand": "sudo chown vscode:vscode /home/vscode/.gh && yarn install --frozen-lockfile && uv pip install -r docs/requirements.txt",
   "mounts": [
     "source=${localWorkspaceFolder},target=/config/www/workspace,type=bind",
     "source=${localWorkspaceFolder}/test,target=/config/test,type=bind",
-    "source=${localWorkspaceFolder}/test/configuration.yaml,target=/config/configuration.yaml,type=bind"
+    "source=${localWorkspaceFolder}/test/configuration.yaml,target=/config/configuration.yaml,type=bind",
+    "source=button-card-gh-config,target=/home/vscode/.gh,type=volume"
   ],
   "customizations": {
     "vscode": {
