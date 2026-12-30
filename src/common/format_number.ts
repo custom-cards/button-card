@@ -36,6 +36,8 @@ export const numberFormatToLocale = (localeOptions: FrontendLocaleData): string 
       return ['de', 'es', 'it']; // Use German with fallback to Spanish then Italian formatting 1.234.567,89
     case NumberFormat.space_comma:
       return ['fr', 'sv', 'cs']; // Use French with fallback to Swedish and Czech formatting 1 234 567,89
+    case NumberFormat.quote_decimal:
+      return 'de-CH'; // Use German (Switzerland) formatting 1'234'567.89
     case NumberFormat.system:
       return undefined;
     default:
@@ -73,6 +75,12 @@ export const formatNumber = (
       console.error(err);
       return new Intl.NumberFormat(undefined, getDefaultFormatOptions(num, options)).format(Number(num));
     }
+  }
+  if (localeOptions?.number_format === NumberFormat.none && num !== '' && !Number.isNaN(Number(num)) && Intl) {
+    // No thousands separator, but the precision and the currency still apply, as in Home Assistant
+    return new Intl.NumberFormat('en-US', { ...getDefaultFormatOptions(num, options), useGrouping: false }).format(
+      Number(num),
+    );
   }
   if (typeof num === 'string') {
     return num;
