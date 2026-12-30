@@ -4,10 +4,48 @@ updates:
     directory: '/'
     schedule:
       interval: 'weekly'
-    open-pull-requests-limit: 0
     target-branch: 'dev'
+    # Skip versions released in the last few days (does not delay security updates)
+    cooldown:
+      default-days: 7
+    # Major updates are not grouped: each one gets its own pull request
+    groups:
+      # Shipped in the card
+      runtime:
+        dependency-type: 'production'
+        update-types: ['minor', 'patch']
+      # Build, lint and release tools
+      tooling:
+        dependency-type: 'development'
+        update-types: ['minor', 'patch']
+      security:
+        applies-to: 'security-updates'
+        patterns: ['*']
+    ignore:
+      # Not supported by typescript-eslint yet
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      # Not supported by rollup-plugin-esbuild yet
+      - dependency-name: 'rollup'
+        update-types: ['version-update:semver-major']
+      # Must match the Node.js version used in the workflows
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+  - package-ecosystem: 'pip'
+    directory: '/docs'
+    schedule:
+      interval: 'weekly'
+    target-branch: 'dev'
+    cooldown:
+      default-days: 7
+    groups:
+      docs:
+        patterns: ['*']
   - package-ecosystem: 'github-actions'
     directory: '/'
     schedule:
       interval: 'weekly'
     target-branch: 'dev'
+    groups:
+      actions:
+        patterns: ['*']
