@@ -6,7 +6,7 @@ on:
       - '*'
 
 env:
-  NODE_VERSION: '24.x'
+  NODE_VERSION: '26.x'
   PYTHON_VERSION: '3.13'
 
 jobs:
