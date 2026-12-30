@@ -34,8 +34,10 @@ jobs:
         run: npm install -g yarn
       - name: Install dependencies
         run: yarn install --frozen-lockfile
+      - name: Install release tools
+        run: npm install --prefix .github/release --no-package-lock
       - name: Release
-        run: npx semantic-release
+        run: .github/release/node_modules/.bin/semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
