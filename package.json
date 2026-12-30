@@ -23,7 +23,7 @@
   "author": "kuuji",
   "contributors": [
     "Ian Richardson (https://github.com/iantrich)",
-    "Jérôme Wiedemann (https://github.com/RomRider)"
+    "J\u00e9r\u00f4me Wiedemann (https://github.com/RomRider)"
   ],
   "license": "MIT",
   "bugs": {
@@ -77,6 +77,9 @@
     "yaml": "^2.8.3"
   },
   "resolutions": {
-    "lodash": "4.18.1"
+    "lodash": "4.18.1",
+    "minimatch": "11.0.25",
+    "tar": "8.0.2",
+    "glob": "14.0.6"
   }
 }
